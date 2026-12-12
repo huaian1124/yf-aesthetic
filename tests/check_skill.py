@@ -1,71 +1,97 @@
+"""检查单文件入口的格式和关键约束。界面效果另用渲染和行为对照验证。"""
 from pathlib import Path
-import re
+import sys
 from time import perf_counter
 
-RULES = (
-    ("衬线", r"2(?: 至 |–)3", "字高", "Display", "Text", "font-optical-sizing"),
-    (r"1\.25", "16 / 20 / 25 / 31 / 39 / 49px", "留白"),
-    ("16px", r"1\.4–1\.6", r"1\.1–1\.2", "45–75", "左对齐", "孤字", "孤行"),
-    ("Kerning", "AV", "To", "Ty", "末行"),
-    ("基线", "轮廓", "升部", "降部", "引号", "项目符号"),
-    ("tabular-nums", "位数", "同列", "单位"),
-    ("字体家族", "字重", "行高", "Sentence case", "letter-spacing"),
-    ("60%", "30%", "10%", "饱和", "关键操作"),
-    ("50 / 100 / 200 / 300 / 400 / 500 / 600 / 700 / 800 / 900", "OKLCH"),
-    ("品牌色相", "暖灰", "冷灰"),
-    ("环境色", "明度", "透明度", "阴影"),
-    ("深灰", "独立", "color-scheme", "边框", "焦点"),
-    ("默认、悬停、按下", "禁用", ":focus-visible", "Tab", "错误", "成功"),
-    (r"至少(?:达到)? 4\.5:1", "实际背景", "文字、图标或形状", "图表"),
-    ("text-secondary", "error", "success", "映射"),
-    ("灰度", "换行", "光学对齐", "感知亮度", "视口", "实测比值"),
-)
-MARKER = re.compile(r"^(?:### |- \*\*)(\d{2})(?:｜| )", re.M)
 ENTRY = Path(__file__).resolve().parents[1] / "SKILL.md"
+WORKFLOW = ("不重读", "不重复调用", "组件", "主任务", "参考", "真实内容", "窄屏", "file:line", "证据", "推算", "待实测")
+RULES = (
+    ("衬线或无衬线", "2–3", "小写字高", "汉字", "Display", "Text", "font-optical-sizing:auto"),
+    ("1.25 倍", "16/20/25/31/39/49px", "留白"),
+    ("至少 16px", "1.4–1.6", "1.1–1.2", "45–75", "52ch", "中文", "左对齐", "限宽", "孤字", "孤行", "按组换行"),
+    ("Kerning", "AV/To/Ty", "字距", "末行"),
+    ("基线", "轮廓", "升部", "降部", "引号", "项目符号"),
+    ("font-variant-numeric:tabular-nums", "位数", "同列", "单位", "overflow-wrap:anywhere"),
+    ("字体家族", "字号", "字重", "行高", "字距", "Sentence case", "letter-spacing"),
+    ("60/30/10", "饱和", "关键操作"),
+    ("50、100 至 900，步长 100", "OKLCH", "感知亮度"),
+    ("品牌色相", "暖灰", "冷灰"),
+    ("环境色", "明度", "透明度", "阴影", "同心"),
+    ("深灰", "独立", "color-scheme", "边框", "焦点", "降饱和"),
+    ("默认、悬停、按下、聚焦、禁用", ":focus-visible", "Shift+Tab", "遮挡", "红色", "绿色", "文字、图标或形状"),
+    ("实际背景", "透明", "渐变", "前景", "比值", "门槛", "不舍入", "普通文字 ≥4.5:1，", "18pt", "14pt", "≥3:1。", "图表"),
+    ("text-secondary", "error", "success", "映射", "主题"),
+    ("复用同版本", "只补缺项", "只复测受影响项", "灰度", "换行", "光学对齐", "视口", "320 CSS px", "200%", "空态", "位移", "prefers-reduced-motion"),
+)
 
 
 def check_header(text):
-    prefix, separator, body = text.removeprefix("---\n").partition("\n---\n")
-    fields = dict(line.split(": ", 1) for line in prefix.splitlines() if ": " in line)
-    if not text.startswith("---\n") or not separator or not body.strip():
-        raise ValueError("入口须包含元数据和正文")
-    if fields.get("name") != "yf-aesthetic" or not 1 <= len(fields.get("description", "")) <= 1024:
-        raise ValueError("技能名称或描述无效")
+    header, _, body = text.partition("\n---\n")
+    prefix = "---\nname: yf-aesthetic\ndescription: "
+    desc = header.removeprefix(prefix)
+    if not header.startswith(prefix) or not body.strip() or not desc.strip() or len(desc) > 1024:
+        raise ValueError("需要技能名称、有效描述和正文")
+    if any(char in desc for char in ("\n", ": ", " #", "<", ">")):
+        raise ValueError("本项目只用单行纯文本描述")
 
 
 def check_rules(text):
-    markers = list(MARKER.finditer(text))
-    numbers = [marker.group(1) for marker in markers]
-    if numbers != [f"{number:02d}" for number in range(1, 17)]:
-        raise ValueError(f"规则编号应连续覆盖 01–16，实际为 {numbers}")
-    ends = [marker.start() for marker in markers[1:]] + [len(text)]
-    for marker, end, terms in zip(markers, ends, RULES):
-        section = text[marker.end():end]
-        missing = [term for term in terms if not re.search(term, section)]
-        if missing:
-            raise ValueError(f"规则 {marker.group(1)} 缺少 {', '.join(missing)}")
-    if "file:line" not in text or "待实测" not in text:
-        raise ValueError("审查须能定位源码并标注待实测项")
+    intro, *rules = text.partition("\n---\n")[2].split("\n- ")
+    if len(rules) != 16 or len(RULES) != 16:
+        raise ValueError("规则应覆盖 01–16")
+    for term in WORKFLOW:
+        if term not in intro:
+            raise ValueError(f"流程缺少 {term}")
+    for index, (rule, terms) in enumerate(zip(rules, RULES), 1):
+        if not rule.startswith(f"{index:02d} "):
+            raise ValueError(f"第 {index} 条编号错误")
+        for term in terms:
+            if term not in rule:
+                raise ValueError(f"第 {index} 条缺少 {term}")
 
 
 def check_rejections(text):
-    cases = (
-        (check_header, text.replace("name: yf-aesthetic", "name: wrong", 1)),
-        (check_rules, MARKER.sub("", text, count=1)),
-        (check_rules, text.replace("4.5:1", "4.0:1", 1)),
-        (check_rules, text.replace("tabular-nums", "proportional-nums", 1)),
-    )
-    for check, bad_text in cases:
+    for check, original, replacement in CASES:
+        bad_text = text.replace(original, replacement, 1)
+        if bad_text == text:
+            raise AssertionError(f"反例未生效 {original}")
         try:
             check(bad_text)
         except ValueError:
             continue
-        raise AssertionError(f"{check.__name__} 未拒绝错误样本")
+        raise AssertionError(f"未拦截 {original} 被换成 {replacement!r}")
+
+
+CASES = (
+    (check_header, "name: yf-aesthetic", "name: wrong"),
+    (check_header, "name:", "name: wrong\nname:"),
+    (check_header, "description:", "description:\n"),
+    (check_rules, "- 01 ", ""),
+    (check_rules, "- 03 ", "- 02 "),
+    (check_rules, "主任务", ""),
+    (check_rules, "推算", ""),
+    (check_rules, "待实测", ""),
+    (check_rules, "52ch", "100ch"),
+    (check_rules, "按组换行", "截断"),
+    (check_rules, "tabular-nums", "proportional-nums"),
+    (check_rules, "overflow-wrap:anywhere", "white-space:nowrap"),
+    (check_rules, "4.5:1", "4.0:1"),
+    (check_rules, "4.5:1", "4.5:10"),
+    (check_rules, "≥3:1", "≥2:1"),
+    (check_rules, "不重复调用", "叠加调用"),
+    (check_rules, "只复测受影响项", "全量重跑"),
+    (check_rules, "prefers-reduced-motion", "motion"),
+)
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] not in ([], ["--self-test"]):
+        raise SystemExit("用法：python tests/check_skill.py [--self-test]")
     text = ENTRY.read_text(encoding="utf-8")
-    for label, check in (("元数据", check_header), ("16 条规则", check_rules), ("4 项反例", check_rejections)):
+    checks = [("元数据", check_header), ("16 条规则", check_rules)]
+    if "--self-test" in sys.argv:
+        checks.append((f"{len(CASES)} 项反例", check_rejections))
+    for label, check in checks:
         start = perf_counter()
         check(text)
         print(f"{label}通过，用时 {(perf_counter() - start) * 1000:.3f} ms")
