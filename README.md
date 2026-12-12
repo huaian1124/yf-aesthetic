@@ -1,8 +1,8 @@
 # yf-aesthetic
 
-用一份中文 `SKILL.md` 设计、改进和审查网页与应用界面。保留 16 条排版、色彩与交互规则。能沿用的项目组件和有效测量直接复用，局部修改只复测受影响的部分。
+用一份中文 `SKILL.md` 设计、改进和审查网页与应用。保留 16 条排版、色彩和交互规则。阅读页安排内容主次，工具页让人看清当前状态和下一步。局部修改只检查受影响的部分。
 
-[下载 v1.2.0 安装包](https://github.com/huaian1124/yf-aesthetic/releases/download/v1.2.0/yf-aesthetic-v1.2.0.zip) · [版本说明和验收资料](https://github.com/huaian1124/yf-aesthetic/releases/tag/v1.2.0) · [查看技能正文](SKILL.md)
+[下载 v1.3.0 安装包](https://github.com/huaian1124/yf-aesthetic/releases/download/v1.3.0/yf-aesthetic-v1.3.0.zip) · [离线验收页](https://github.com/huaian1124/yf-aesthetic/releases/download/v1.3.0/yf-aesthetic-v1.3.0.html) · [发布说明](https://github.com/huaian1124/yf-aesthetic/releases/tag/v1.3.0) · [查看技能正文](SKILL.md)
 
 ## 安装
 
@@ -17,16 +17,32 @@
 
 已加载的正文不重读。已有记录只有在页面版本、环境、主题、视口和状态都适用时才复用。截图无法证明键盘操作或真实渲染值，缺少证据的结论会标为待实测。字体、色阶与栏宽是设计起点，按内容和现有规范调整。
 
-## 本版变化
+## 从同类技能学到了什么
 
-| 单文件指标 | v1.1.0 | v1.2.0 |
+| 参考 | 用在 yf-aesthetic 的做法 |
+| --- | --- |
+| [Interface Design](https://github.com/Dammyjay93/interface-design/blob/2f9be3206855bcb2d1d0af262c8bae25cba6658d/.claude/skills/interface-design/SKILL.md#L59-L68) | 用真实任务安排内容。隐去品牌后，仍能看出页面用途。比如采样手记用期号、样线记录和费用核对区体现题材。 |
+| [UI Skill](https://github.com/i1mT/ui-skill/blob/b89c356df08dd550fdcca28093bbc508adb67e1c/SKILL.md#L29-L50) | 默认只做一个方向。用户要对比时，固定文案和数据，改变主体位置、构图或阅读顺序。 |
+| [Microsoft Building Accessible UI](https://github.com/microsoft/a11y-llm-eval/blob/ebc49d67943694396ff9abc860725f0675dd6764/config/skills/building-accessible-ui/SKILL.md#L34-L54) | 优先使用有无障碍名称的原生控件。关闭弹窗时，让键盘焦点回到合理位置。只查涉及的组件。 |
+| [Impeccable Harden](https://github.com/pbakaus/impeccable/blob/8693e5f8046858886ab24a99ab1051b2ef0797ae/skill/reference/harden.md#L158-L185) | 错误信息给出恢复办法。提交失败保留用户输入，避免用户重新填写。 |
+| [Emil Design Engineering](https://github.com/vercel-labs/open-agents/blob/71cac9f3874b3fcd0082a3f3db7ce63db87feafd/.agents/skills/emil-design-eng/SKILL.md#L62-L69) | 高频操作立即响应，减少反复等待。其余动效可中断并遵守减少动态效果的偏好。 |
+
+这些原则已写入入口。使用时无需下载参考仓库，也无需逐个调用其他技能。
+
+## v1.3.0 实测
+
+- **长编号**　旧样本在 390 CSS px 下把 45 位编号排成 43＋2。只加 `text-wrap:balance` 没有改善。只给无分隔的独立编号块同时设置 `word-break:break-all` 和 `text-wrap:balance` 后，变成 23＋22，宽屏仍为一行。保留有意义的分组，正文不套用此规则。
+- **页面生成**　沿用[上轮样题](https://github.com/huaian1124/yf-aesthetic/releases/tag/v1.2.0)，只生成一次。Chrome 在 320、390、1280 CSS px 下共通过 8 类检查。新页面的编号在两种窄屏均为 22＋23。金额更新时按钮位移为 0。
+- **只读审查**　另用一次会议室预约弹窗样例。定位到失败清空输入、关闭后焦点错位和按钮缺少名称，沿用已有的文字对比度和焦点范围记录。此项只验证代码审查结果。
+
+| 单文件指标 | v1.2.0 | v1.3.0 |
 | --- | ---: | ---: |
-| 正文连同元数据，UTF-8 字节 | 4,648 | 3,616 |
-| 全文 token | 1,429 | 1,128 |
-| 其中元数据 token | 56 | 35 |
-| 安装包字节 | 2,913 | 2,462 |
+| UTF-8 字节 | 3,616 | 3,592 |
+| 全文 token | 1,128 | 1,115 |
+| 其中元数据 token | 35 | 35 |
+| 安装包字节 | 2,462 | 2,424 |
 
-按 `o200k_base` 分词。入口减少 301 个 token。实际请求还包含宿主上下文、工具和模型输出。发布页的离线 HTML 可切换三组真实渲染截图，并查看候选版计时、自动检查和匿名盲评。正式版补充了复用证据与报告门槛的要求，采用增量验证。
+用 `o200k_base` 分词。安装包使用 7-Zip 的标准 Deflate 压缩，解压只需普通 ZIP 工具。单文件大小和压缩率不能代表整次调用的费用或速度。两个任务各跑一次，未重新做多轮盲评。测量条件、截图、实际用量和局限见[离线验收页](https://github.com/huaian1124/yf-aesthetic/releases/download/v1.3.0/yf-aesthetic-v1.3.0.html)。
 
 ## 最少必要检查
 
@@ -34,7 +50,7 @@
 | --- | --- |
 | 只改仓库说明 | 核对改动的路径和链接 |
 | 改技能正文 | `python -X utf8 tests/check_skill.py`，再按改动补一项对应的行为验证 |
-| 改检查器 | **改用** `python -X utf8 tests/check_skill.py --self-test`，已含普通检查和 18 个反例 |
+| 改检查器 | **改用** `python -X utf8 tests/check_skill.py --self-test`，已含普通检查和 22 个反例 |
 | 改安装位置、元数据或打包方式 | 核验发现路径、包内文件与源字节 |
 | 发布 | 核对分支、标签、正式版和匿名下载内容 |
 
@@ -44,4 +60,4 @@
 
 - 从题材、参考和项目规范中选择构图与识别细节，分别参考 [Anthropic Frontend Design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md)、[extract-taste](https://github.com/ibelick/skills/blob/main/skills/extract-taste/SKILL.md) 和 [Taste Skill](https://github.com/Leonxlnx/taste-skill)。
 - 合并渲染检查、保留真实文案、定位焦点与错误提示，参考 [Impeccable](https://github.com/pbakaus/impeccable/blob/main/skill/reference/craft-floor.md)、[Vercel Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines/blob/main/command.md) 和 [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)。
-- 文字和控件的对比度阈值、重排及文字缩放分别参见 [WCAG 文字对比度](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)、[非文字对比度](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)、[重排](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) 和 [文字缩放](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)。`52ch` 是本轮试排的起点，实际行长取决于字体与文案。[CSS 的 ch 单位](https://www.w3.org/TR/css-values-4/#ch)
+- 文字和控件的对比度阈值、重排及文字缩放分别参见 [WCAG 文字对比度](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)、[非文字对比度](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)、[重排](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) 和 [文字缩放](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)。`52ch` 是英文试排的起点，实际行长取决于字体与文案。[CSS 的 ch 单位](https://www.w3.org/TR/css-values-4/#ch)

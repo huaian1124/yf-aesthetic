@@ -4,11 +4,15 @@ import sys
 from time import perf_counter
 
 ENTRY = Path(__file__).resolve().parents[1] / "SKILL.md"
-WORKFLOW = ("不重读", "不重复调用", "组件", "主任务", "参考", "真实内容", "窄屏", "file:line", "证据", "推算", "待实测")
+WORKFLOW = (
+    "不重读", "不重复调用", "组件", "主任务", "参考", "真实内容", "阅读页", "工具页", "遮住品牌",
+    "仅按需出多案", "换构图", "窄屏", "不改文件", "同因合报", "file:line", "证据", "推算", "待实测",
+)
 RULES = (
     ("衬线或无衬线", "2–3", "小写字高", "汉字", "Display", "Text", "font-optical-sizing:auto"),
     ("1.25 倍", "16/20/25/31/39/49px", "留白"),
-    ("至少 16px", "1.4–1.6", "1.1–1.2", "45–75", "52ch", "中文", "左对齐", "限宽", "孤字", "孤行", "按组换行"),
+    ("至少 16px", "1.4–1.6", "1.1–1.2", "45–75", "52ch", "中文", "左对齐", "限宽", "孤字", "孤行",
+     "按组换行", "独立编号块", "word-break:break-all", "text-wrap:balance"),
     ("Kerning", "AV/To/Ty", "字距", "末行"),
     ("基线", "轮廓", "升部", "降部", "引号", "项目符号"),
     ("font-variant-numeric:tabular-nums", "位数", "同列", "单位", "overflow-wrap:anywhere"),
@@ -18,10 +22,12 @@ RULES = (
     ("品牌色相", "暖灰", "冷灰"),
     ("环境色", "明度", "透明度", "阴影", "同心"),
     ("深灰", "独立", "color-scheme", "边框", "焦点", "降饱和"),
-    ("默认、悬停、按下、聚焦、禁用", ":focus-visible", "Shift+Tab", "遮挡", "红色", "绿色", "文字、图标或形状"),
+    ("原生控件", "无障碍名称", "触控区", "默认、悬停、按下、聚焦、禁用", ":focus-visible", "Shift+Tab",
+     "遮挡", "归还焦点", "红色", "绿色", "文字、图标或形状", "保留输入"),
     ("实际背景", "透明", "渐变", "前景", "比值", "门槛", "不舍入", "普通文字 ≥4.5:1，", "18pt", "14pt", "≥3:1。", "图表"),
     ("text-secondary", "error", "success", "映射", "主题"),
-    ("复用同版本", "只补缺项", "只复测受影响项", "灰度", "换行", "光学对齐", "视口", "320 CSS px", "200%", "空态", "位移", "prefers-reduced-motion"),
+    ("复用同版本", "只补缺项", "只复测受影响项", "灰度", "换行", "光学对齐", "视口", "320 CSS px",
+     "200%", "空态", "位移", "高频操作免动画", "prefers-reduced-motion"),
 )
 
 
@@ -69,12 +75,16 @@ CASES = (
     (check_rules, "- 01 ", ""),
     (check_rules, "- 03 ", "- 02 "),
     (check_rules, "主任务", ""),
+    (check_rules, "仅按需出多案", "默认出三案"),
     (check_rules, "推算", ""),
     (check_rules, "待实测", ""),
     (check_rules, "52ch", "100ch"),
     (check_rules, "按组换行", "截断"),
+    (check_rules, "独立编号块", "全部正文"),
     (check_rules, "tabular-nums", "proportional-nums"),
     (check_rules, "overflow-wrap:anywhere", "white-space:nowrap"),
+    (check_rules, "归还焦点", "丢弃焦点"),
+    (check_rules, "保留输入", "清空输入"),
     (check_rules, "4.5:1", "4.0:1"),
     (check_rules, "4.5:1", "4.5:10"),
     (check_rules, "≥3:1", "≥2:1"),
