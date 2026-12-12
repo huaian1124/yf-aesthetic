@@ -2,7 +2,7 @@
 
 用一份中文 `SKILL.md` 设计、改进和审查网页与应用。保留 16 条排版、色彩和交互规则。阅读页安排内容主次，工具页让人看清当前状态和下一步。局部修改只检查受影响的部分。
 
-[下载 v1.3.1 安装包](https://github.com/huaian1124/yf-aesthetic/releases/download/v1.3.1/yf-aesthetic-v1.3.1.zip) · [离线弹窗自测页](https://github.com/huaian1124/yf-aesthetic/releases/download/v1.3.1/yf-aesthetic-v1.3.1.html) · [发布说明](https://github.com/huaian1124/yf-aesthetic/releases/tag/v1.3.1) · [查看技能正文](SKILL.md)
+[下载 v1.4.0 安装包](https://github.com/huaian1124/yf-aesthetic/releases/download/v1.4.0/yf-aesthetic-v1.4.0.zip) · [离线表单与弹窗自测页](https://github.com/huaian1124/yf-aesthetic/releases/download/v1.4.0/yf-aesthetic-v1.4.0.html) · [发布说明](https://github.com/huaian1124/yf-aesthetic/releases/tag/v1.4.0) · [查看技能正文](SKILL.md)
 
 ## 安装
 
@@ -28,6 +28,12 @@
 | [Emil Design Engineering](https://github.com/vercel-labs/open-agents/blob/71cac9f3874b3fcd0082a3f3db7ce63db87feafd/.agents/skills/emil-design-eng/SKILL.md#L62-L69) | 高频操作立即响应，减少反复等待。其余动效可中断并遵守减少动态效果的偏好。 |
 
 这些原则已写入入口。使用时无需下载参考仓库，也无需逐个调用其他技能。
+
+## v1.4.0 表单与动态反馈
+
+- 在窄屏用键盘走一遍真实任务。重排后，焦点顺序仍应保留操作含义。参见 [WCAG 焦点顺序](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)。
+- 提交错误时，保留已填内容并指出修改方法。用 aria-describedby 关联提示，保留该字段原有的帮助说明。更正后清理失效提示和标记。参见 [WAI 表单通知](https://www.w3.org/WAI/tutorials/forms/notifications/)。
+- 对保存成功等无需中断用户操作的消息，用已有状态区更新文本，不把键盘焦点移走。对实际播报效果另用读屏器确认。参见 [WCAG 状态消息](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html)。
 
 ## v1.3.1 审查范围
 
@@ -56,7 +62,7 @@
 | --- | --- |
 | 只改仓库说明 | 核对改动的路径和链接 |
 | 改技能正文 | `python -X utf8 tests/check_skill.py`，再按改动补一项对应的行为验证 |
-| 改检查器 | **改用** `python -X utf8 tests/check_skill.py --self-test`，已含普通检查和 25 个反例 |
+| 改检查器 | **改用** `python -X utf8 tests/check_skill.py --self-test`，已含普通检查和 29 个反例 |
 | 改安装位置、元数据或打包方式 | 核验发现路径、包内文件与源字节 |
 | 发布 | 核对分支、标签、正式版和匿名下载内容 |
 
